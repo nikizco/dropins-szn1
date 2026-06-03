@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Admin — Drop-Ins SZN1</title>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;0,900;1,800;1,900&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root{--violet:#8000FF;--orange:#E8511A;--mantis:#6DC46D;--mantis-text:#3a9a3a;--night:#0A0A0A;--white:#FFFFFF;--smoke:#F5F5F5;--border:#D8D8D8;--muted:#888;--gb:2px solid #0A0A0A;--ls:0.02em;--fd:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif;--fs:'Abril Fatface',serif;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--fb);background:var(--smoke);color:var(--night);min-height:100vh;}
+.top-nav{background:var(--night);border-bottom:var(--gb);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:100;}
+.nav-wordmark{font-family:var(--fs);font-size:18px;color:var(--white);cursor:pointer;}
+.nav-title{font-family:var(--fd);font-size:10px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--orange);}
+.adm-tabs{display:flex;overflow-x:auto;border-bottom:var(--gb);background:var(--white);position:sticky;top:52px;z-index:90;}
+.adm-tabs::-webkit-scrollbar{display:none;}
+.adm-tab{padding:11px 16px;border:none;background:transparent;font-family:var(--fd);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all .12s;}
+.adm-tab.active{color:var(--night);border-bottom-color:var(--violet);}
+.adm-body{padding:20px 16px 80px;max-width:720px;}
+.adm-card{border:var(--gb);margin-bottom:20px;background:var(--white);}
+.adm-card-head{background:var(--night);padding:12px 16px;}
+.adm-card-title{font-family:var(--fd);font-weight:900;font-style:italic;font-size:16px;color:var(--white);letter-spacing:var(--ls);}
+.adm-card-body{padding:16px;}
+.f-label{font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px;}
+.f-input{width:100%;padding:10px 12px;border:var(--gb);font-family:var(--fb);font-size:14px;outline:none;margin-bottom:14px;background:var(--white);}
+.f-input:focus{border-color:var(--violet);}
+.f-select{width:100%;padding:10px 12px;border:var(--gb);font-family:var(--fb);font-size:14px;outline:none;margin-bottom:14px;background:var(--white);}
+.f-row{display:grid;grid-template-columns:1fr 40px 1fr;gap:10px;align-items:center;margin-bottom:14px;}
+.vs-sep{font-family:var(--fd);font-size:13px;font-weight:800;color:var(--muted);text-align:center;}
+.btn{padding:12px 20px;border:var(--gb);background:transparent;cursor:pointer;font-family:var(--fd);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;transition:all .12s;border-radius:0;}
+.btn-v{background:var(--violet);color:var(--white);border-color:var(--violet);}
+.btn-v:hover{background:var(--orange);border-color:var(--orange);}
+.btn-n{background:var(--night);color:var(--white);}
+.btn-on{background:var(--orange);color:var(--white);}
+.btn-sm{padding:9px 14px;font-size:10px;}
+.success-bar{background:var(--mantis);color:var(--white);padding:8px 12px;font-family:var(--fd);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;display:none;margin-bottom:12px;}
+.error-bar{background:#CC1111;color:var(--white);padding:8px 12px;font-family:var(--fd);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;display:none;margin-bottom:12px;}
+.team-badge{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:10px;font-weight:900;color:var(--white);flex-shrink:0;}
+.team-badge.black{background:var(--night);}
+.team-badge.red{background:#CC1111;}
+.team-badge.white{background:#ccc;color:var(--night);border:1px solid #999;}
+/* bonus */
+.bonus-team-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);}
+.bonus-team-row:last-child{border-bottom:none;}
+.bonus-stepper{display:flex;align-items:center;gap:0;}
+.bonus-btn{width:32px;height:32px;border:var(--gb);background:var(--white);cursor:pointer;font-family:var(--fd);font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.bonus-btn:hover{background:var(--smoke);}
+.bonus-val{width:40px;text-align:center;font-family:var(--fd);font-weight:900;font-size:15px;border-top:var(--gb);border-bottom:var(--gb);height:32px;line-height:32px;}
+/* match list */
+.match-row{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;}
+.match-row:last-child{border-bottom:none;}
+.match-row:hover{background:var(--smoke);}
+.chip{display:inline-flex;align-items:center;padding:3px 8px;font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;}
+.chip-live{background:var(--mantis);color:#fff;}
+.chip-done{background:var(--night);color:#fff;}
+.chip-pending{background:var(--border);color:var(--muted);}
+/* event log */
+.ev-log-item{display:flex;gap:8px;align-items:flex-start;padding:8px 14px;border-bottom:1px solid #f0f0f0;}
+.ev-log-time{font-family:'Courier New',monospace;font-size:9px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
+.ev-log-text{font-family:var(--fd);font-size:12px;font-weight:700;color:var(--night);line-height:1.4;}
+/* auth */
+.auth-wrap{padding:60px 20px;max-width:360px;margin:0 auto;}
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <span class="nav-wordmark" onclick="location.href='/'">← hala</span>
+  <span class="nav-title">Admin</span>
+  <span style="width:40px;"></span>
+</nav>
+
+<div id="auth-wrap" class="auth-wrap">
+  <div class="adm-card">
+    <div class="adm-card-head"><div class="adm-card-title">Admin Access</div></div>
+    <div class="adm-card-body">
+      <label class="f-label">Password</label>
+      <input class="f-input" type="password" id="adm-pwd" placeholder="Enter password" onkeydown="if(event.key==='Enter')adminAuth()">
+      <div id="adm-err" class="error-bar">Wrong password</div>
+      <button class="btn btn-n" onclick="adminAuth()">Enter →</button>
+    </div>
+  </div>
+</div>
+
+<div id="adm-panel" style="display:none;">
+  <div class="adm-tabs" id="adm-tabs"></div>
+  <div class="adm-body" id="adm-body"></div>
+</div>
+
+<script>
+const TEAMS={
+  black:{id:'black',name:'Black',captain:'Shakeel',formation:'4-3-3',players:[{name:'Shiuann',pos:'GK'},{name:'Naim A',pos:'CB'},{name:'Emir M',pos:'CB'},{name:'Ali',pos:'RB'},{name:'Zuhdi R',pos:'LB'},{name:'Kimmz',pos:'CM'},{name:'Shakeel',pos:'CM',captain:true},{name:'Farriz',pos:'CM'},{name:'Mughniy',pos:'LW'},{name:'Shaikh H',pos:'RW'},{name:'Nabil',pos:'ST'}],subs:['Adam A','Ajie','Jamie D','Sirajul']},
+  red:{id:'red',name:'Red',captain:'Colin',formation:'3-5-2',players:[{name:'Wei Xian',pos:'GK'},{name:'Marcus W',pos:'CB'},{name:'Zhong You',pos:'CB'},{name:'Delon C',pos:'CB'},{name:'Pavel',pos:'RWB'},{name:'Brando',pos:'LWB'},{name:'Afshin',pos:'CM'},{name:'Haziq',pos:'CM'},{name:'Colin',pos:'CM',captain:true},{name:'Shafiq S',pos:'ST'},{name:'Akif',pos:'ST'}],subs:['Moustafa','Amir','Shammrad','Dali']},
+  white:{id:'white',name:'White',captain:'Rizal',formation:'3-4-3',players:[{name:'Jay Boh',pos:'GK'},{name:'Jonathan C',pos:'CB'},{name:'Jimsii',pos:'CB'},{name:'Syaqil',pos:'CB'},{name:'Arvind',pos:'RWB'},{name:'Rahul',pos:'LWB'},{name:'Syafiq R',pos:'CM'},{name:'P Adam',pos:'CM'},{name:'Rizal',pos:'LW',captain:true},{name:'Hazeeq',pos:'RW'},{name:'Haseef',pos:'ST'}],subs:['Ervin C','Brian T','Izhar','Chaen']}
+};
+
+let sb=null, matches={}, events=[], bonusPoints={}, curTab='overview', authed=false;
+const ADM_TABS=[{id:'overview',label:'Overview'},{id:'scores',label:'Scores'},{id:'schedule',label:'Schedule'},{id:'events',label:'Events'},{id:'bonus',label:'Bonus Pts'},{id:'refcodes',label:'Ref Codes'}];
+
+async function adminAuth(){
+  if(document.getElementById('adm-pwd').value!==window.ADMIN_PWD){
+    const e=document.getElementById('adm-err');e.style.display='block';setTimeout(()=>e.style.display='none',3000);return;
+  }
+  authed=true;
+  document.getElementById('auth-wrap').style.display='none';
+  document.getElementById('adm-panel').style.display='block';
+  sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+  await loadAll();
+  renderAdmin();
+}
+
+async function loadAll(){
+  const [mRes,eRes,bRes]=await Promise.all([
+    sb.from('matches').select('*').order('match_num'),
+    sb.from('events').select('*').order('created_at'),
+    sb.from('bonus_points').select('*'),
+  ]);
+  if(mRes.data)mRes.data.forEach(m=>{matches[m.id]=m;});
+  if(eRes.data)events=eRes.data;
+  if(bRes.data){bRes.data.forEach(b=>{if(!bonusPoints[b.team_id])bonusPoints[b.team_id]={};bonusPoints[b.team_id][b.category]=b.points;});}
+}
+
+function flash(id){const el=document.getElementById(id);if(!el)return;el.style.display='block';setTimeout(()=>el.style.display='none',2500);}
+
+function renderAdmin(){
+  document.getElementById('adm-tabs').innerHTML=ADM_TABS.map(t=>`<button class="adm-tab ${curTab===t.id?'active':''}" onclick="switchTab('${t.id}')">${t.label}</button>`).join('');
+  const fns={overview:admOverview,scores:admScores,schedule:admSchedule,events:admEventsTab,bonus:admBonus,refcodes:admRefCodes};
+  document.getElementById('adm-body').innerHTML=(fns[curTab]||admOverview)();
+}
+function switchTab(t){curTab=t;renderAdmin();}
+
+function getBonusTotal(teamId){const b=bonusPoints[teamId]||{};return Object.values(b).reduce((s,v)=>s+(v||0),0);}
+function evIcon(type){return{goal:'⚽',own_goal:'⚽',penalty_goal:'⚽',penalty_miss:'❌',yellow:'🟨',red:'🟥',foul:'📋',offside:'🚩',substitution:'🔄',half:'⏱',ft:'🏁'}[type]||'•';}
+
+function getStandings(){
+  const std={};
+  Object.keys(TEAMS).forEach(t=>{std[t]={id:t,p:0,w:0,d:0,l:0,gf:0,ga:0,matchPts:0};});
+  Object.values(matches).forEach(m=>{
+    if(m.status!=='done'||m.home_score===null||m.home_score===undefined)return;
+    const h=m.home_id,a=m.away_id;
+    std[h].p++;std[a].p++;std[h].gf+=m.home_score;std[h].ga+=m.away_score;std[a].gf+=m.away_score;std[a].ga+=m.home_score;
+    if(m.home_score>m.away_score){std[h].w++;std[h].matchPts+=3;std[a].l++;}
+    else if(m.home_score<m.away_score){std[a].w++;std[a].matchPts+=3;std[h].l++;}
+    else{std[h].d++;std[a].d++;std[h].matchPts++;std[a].matchPts++;}
+  });
+  return Object.values(std).map(t=>({...t,bonus:getBonusTotal(t.id),pts:t.matchPts+getBonusTotal(t.id)})).sort((a,b)=>b.pts-a.pts);
+}
+
+function admOverview(){
+  const live=Object.values(matches).filter(m=>m.status==='live');
+  const done=Object.values(matches).filter(m=>m.status==='done');
+  const pending=Object.values(matches).filter(m=>m.status==='pending');
+  const std=getStandings();
+  const liveRows=live.length?live.map(m=>`
+    <div class="match-row" onclick="switchTab('scores')">
+      <div><span style="font-family:var(--fd);font-weight:800;font-size:13px;">${TEAMS[m.home_id]?.name} vs ${TEAMS[m.away_id]?.name}</span></div>
+      <span style="font-family:var(--fs);font-size:20px;">${m.home_score}–${m.away_score}</span>
+      <span class="chip chip-live">Live</span>
+    </div>`).join(''):`<div style="padding:14px;font-family:var(--fd);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);">No live matches</div>`;
+  const stdRows=std.map((t,i)=>`
+    <div style="display:grid;grid-template-columns:20px auto 1fr auto auto;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);">
+      <span style="font-family:var(--fs);font-size:16px;${i===0?'color:var(--violet)':'color:var(--muted)'};">${i===0&&t.pts>0?'👑':(i+1)}</span>
+      <div class="team-badge ${t.id}">${t.id[0].toUpperCase()}</div>
+      <span style="font-family:var(--fd);font-weight:900;font-style:italic;font-size:14px;">${TEAMS[t.id].name}</span>
+      <span style="font-family:var(--fd);font-size:10px;font-weight:800;color:var(--orange);">+${t.bonus}</span>
+      <span style="font-family:var(--fd);font-weight:900;font-size:14px;">${t.pts}pts</span>
+    </div>`).join('');
+  return `
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:var(--gb);margin-bottom:16px;">
+    <div style="padding:16px;border-right:var(--gb);"><div style="font-family:var(--fs);font-size:36px;color:var(--mantis-text);">${live.length}</div><div style="font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:4px;">Live</div></div>
+    <div style="padding:16px;border-right:var(--gb);"><div style="font-family:var(--fs);font-size:36px;">${done.length}</div><div style="font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:4px;">Done</div></div>
+    <div style="padding:16px;"><div style="font-family:var(--fs);font-size:36px;">${pending.length}</div><div style="font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:4px;">Pending</div></div>
+  </div>
+  <div class="adm-card"><div class="adm-card-head"><div class="adm-card-title">● Live Now</div></div><div>${liveRows}</div></div>
+  <div class="adm-card"><div class="adm-card-head"><div class="adm-card-title">Standings</div></div><div>${stdRows}</div></div>`;
+}
+
+function admScores(){
+  const opts=Object.values(matches).sort((a,b)=>a.match_num-b.match_num).map(m=>`<option value="${m.id}">${TEAMS[m.home_id]?.name} vs ${TEAMS[m.away_id]?.name} (Match ${m.match_num})</option>`).join('');
+  const list=Object.values(matches).sort((a,b)=>a.match_num-b.match_num).map(m=>`
+    <div class="match-row" onclick="prefillScore('${m.id}')">
+      <div><span style="font-family:var(--fd);font-weight:800;font-size:13px;">${TEAMS[m.home_id]?.name} vs ${TEAMS[m.away_id]?.name}</span><br><span style="font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);">Match ${m.match_num}</span></div>
+      <span style="font-family:var(--fs);font-size:18px;">${m.home_score!==null&&m.home_score!==undefined?m.home_score+'–'+m.away_score:'—'}</span>
+      <span class="chip chip-${m.status==='live'?'live':m.status==='done'?'done':'pending'}">${m.status==='done'?'FT':m.status}</span>
+      <span style="font-family:var(--fd);font-size:10px;color:var(--muted);">Edit →</span>
+    </div>`).join('');
+  return `
+  <div class="adm-card">
+    <div class="adm-card-head"><div class="adm-card-title">Enter Score</div></div>
+    <div class="adm-card-body">
+      <div id="sc-ok" class="success-bar">✓ Score saved.</div>
+      <div id="sc-err" class="error-bar">Error saving score.</div>
+      <label class="f-label">Match</label><select class="f-select" id="sc-match">${opts}</select>
+      <div class="f-row">
+        <div><label class="f-label" id="sc-hl">Home</label><input type="number" class="f-input" id="sc-home" min="0" placeholder="0" style="font-family:var(--fs);font-size:28px;text-align:center;padding:8px;margin:0;"></div>
+        <div class="vs-sep">–</div>
+        <div><label class="f-label" id="sc-al">Away</label><input type="number" class="f-input" id="sc-away" min="0" placeholder="0" style="font-family:var(--fs);font-size:28px;text-align:center;padding:8px;margin:0;"></div>
+      </div>
+      <label class="f-label" style="margin-top:10px;">Status</label>
+      <select class="f-select" id="sc-status"><option value="pending">Pending</option><option value="live">Live</option><option value="done">Full Time</option></select>
+      <button class="btn btn-v" onclick="saveScore()">Save Score →</button>
+    </div>
+  </div>
+  <div class="adm-card"><div class="adm-card-head"><div class="adm-card-title">All Matches</div></div><div>${list}</div></div>`;
+}
+
+function prefillScore(id){
+  const m=matches[id];if(!m)return;
+  ['sc-match','sc-home','sc-away','sc-status'].forEach(el=>{
+    const e=document.getElementById(el);if(!e)return;
+    if(el==='sc-match')e.value=id;
+    if(el==='sc-home')e.value=m.home_score??'';
+    if(el==='sc-away')e.value=m.away_score??'';
+    if(el==='sc-status')e.value=m.status;
+  });
+  document.querySelector('.adm-card')?.scrollIntoView({behavior:'smooth'});
+}
+
+async function saveScore(){
+  const id=document.getElementById('sc-match')?.value;
+  const h=parseInt(document.getElementById('sc-home')?.value);
+  const a=parseInt(document.getElementById('sc-away')?.value);
+  const s=document.getElementById('sc-status')?.value;
+  if(!id)return;
+  const upd={status:s,home_score:isNaN(h)?null:h,away_score:isNaN(a)?null:a,updated_at:new Date().toISOString()};
+  const{error}=await sb.from('matches').update(upd).eq('id',id);
+  if(error){flash('sc-err');return;}
+  matches[id]={...matches[id],...upd};
+  flash('sc-ok');
+}
+
+function admSchedule(){
+  const rows=Object.values(matches).sort((a,b)=>a.match_num-b.match_num).map(m=>`
+    <div style="padding:12px 14px;border-bottom:1px solid var(--border);">
+      <div style="font-family:var(--fd);font-weight:800;font-size:13px;margin-bottom:6px;">${TEAMS[m.home_id]?.name} vs ${TEAMS[m.away_id]?.name} · Match ${m.match_num}</div>
+      <input type="time" id="sched-${m.id}" value="${m.scheduled_time||''}" style="width:100%;padding:8px 10px;border:var(--gb);font-family:'Courier New',monospace;font-size:14px;outline:none;">
+    </div>`).join('');
+  return `<div class="adm-card"><div class="adm-card-head"><div class="adm-card-title">Match Schedule</div></div>
+    <div><div id="sched-ok" class="success-bar" style="margin:0;">✓ Saved.</div>${rows}<div style="padding:14px;"><button class="btn btn-n" onclick="saveSchedule()">Save Schedule →</button></div></div></div>`;
+}
+
+async function saveSchedule(){
+  const updates=Object.values(matches).map(m=>{
+    const el=document.getElementById(`sched-${m.id}`);
+    return el?sb.from('matches').update({scheduled_time:el.value||''}).eq('id',m.id):null;
+  }).filter(Boolean);
+  await Promise.all(updates);
+  await loadAll();
+  flash('sched-ok');
+}
+
+function admEventsTab(){
+  const matchOpts=Object.values(matches).sort((a,b)=>a.match_num-b.match_num).map(m=>`<option value="${m.id}">${TEAMS[m.home_id]?.name} vs ${TEAMS[m.away_id]?.name}</option>`).join('');
+  const recent=events.slice().reverse().slice(0,15).map(e=>`
+    <div class="ev-log-item">
+      <span class="ev-log-time">${e.minute?e.minute+"'":new Date(e.created_at).toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'})}</span>
+      <span style="font-size:13px;">${evIcon(e.type)}</span>
+      <span class="ev-log-text">${e.description||e.type}</span>
+    </div>`).join('');
+  return `
+  <div class="adm-card">
+    <div class="adm-card-head"><div class="adm-card-title">Log Match Event</div></div>
+    <div class="adm-card-body">
+      <div id="ev-ok" class="success-bar">✓ Event logged.</div>
+      <div id="ev-err" class="error-bar">Error logging event.</div>
+      <label class="f-label">Match</label><select class="f-select" id="ev-match" onchange="updateEvTeams()">${matchOpts}</select>
+      <label class="f-label">Team</label>
+      <select class="f-select" id="ev-team" onchange="updateEvPlayers()"><option value="">Select team</option></select>
+      <label class="f-label">Player (optional)</label>
+      <select class="f-select" id="ev-player"><option value="">Unknown / No player</option></select>
+      <label class="f-label">Event Type</label>
+      <select class="f-select" id="ev-type">
+        <option value="goal">⚽ Goal</option><option value="own_goal">⚽ Own Goal</option>
+        <option value="penalty_goal">⚽ Penalty Goal</option><option value="penalty_miss">❌ Penalty Miss</option>
+        <option value="yellow">🟨 Yellow Card</option><option value="red">🟥 Red Card</option>
+        <option value="foul">📋 Foul</option><option value="offside">🚩 Offside</option>
+        <option value="substitution">🔄 Substitution</option>
+      </select>
+      <label class="f-label">Minute</label>
+      <input type="number" class="f-input" id="ev-minute" placeholder="e.g. 23" min="1" max="120">
+      <button class="btn btn-v" onclick="logEvent()">Log Event →</button>
+    </div>
+  </div>
+  <div class="adm-card"><div class="adm-card-head"><div class="adm-card-title">Recent Events</div></div>
+    <div>${recent||'<div style="padding:14px;font-family:var(--fd);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);">No events yet</div>'}</div>
+  </div>`;
+}
+
+function updateEvTeams(){
+  const id=document.getElementById('ev-match')?.value;if(!id)return;
+  const m=matches[id];const sel=document.getElementById('ev-team');if(!sel)return;
+  sel.innerHTML=`<option value="">Select team</option><option value="${m.home_id}">${TEAMS[m.home_id]?.name}</option><option value="${m.away_id}">${TEAMS[m.away_id]?.name}</option>`;
+  updateEvPlayers();
+}
+
+function updateEvPlayers(){
+  const tid=document.getElementById('ev-team')?.value;
+  const sel=document.getElementById('ev-player');if(!sel)return;
+  if(!tid){sel.innerHTML=`<option value="">Unknown / No player</option>`;return;}
+  const players=[...TEAMS[tid].players.map(p=>p.name),...TEAMS[tid].subs];
+  sel.innerHTML=`<option value="">Unknown / No player</option>`+players.map(p=>`<option value="${p}">${p}</option>`).join('');
+}
+
+async function logEvent(){
+  const matchId=document.getElementById('ev-match')?.value;
+  const teamId=document.getElementById('ev-team')?.value;
+  const player=document.getElementById('ev-player')?.value;
+  const type=document.getElementById('ev-type')?.value;
+  const minute=parseInt(document.getElementById('ev-minute')?.value)||null;
+  if(!matchId||!type)return;
+  const m=matches[matchId];
+  const desc=buildDesc(type,player,teamId);
+  const ev={match_id:matchId,team_id:teamId||'',player:player||'',type,minute,description:desc};
+  const{data,error}=await sb.from('events').insert([ev]).select().single();
+  if(error){flash('ev-err');return;}
+  events.push(data);
+  // Auto-update score for goals
+  if(type==='goal'||type==='penalty_goal'){
+    const field=teamId===m.home_id?'home_score':'away_score';
+    const cur=matches[matchId][field]||0;
+    await sb.from('matches').update({[field]:cur+1,updated_at:new Date().toISOString()}).eq('id',matchId);
+    matches[matchId][field]=cur+1;
+  }
+  if(type==='own_goal'){
+    const field=teamId===m.home_id?'away_score':'home_score';
+    const cur=matches[matchId][field]||0;
+    await sb.from('matches').update({[field]:cur+1,updated_at:new Date().toISOString()}).eq('id',matchId);
+    matches[matchId][field]=cur+1;
+  }
+  // Track player cards
+  if((type==='yellow'||type==='red')&&player){
+    await sb.from('player_cards').insert([{team_id:teamId,player_name:player,card_type:type,match_id:matchId}]);
+  }
+  flash('ev-ok');
+  renderAdmin();
+}
+
+function buildDesc(type,player,teamId){
+  const tn=TEAMS[teamId]?.name||teamId;const p=player||'Unknown';
+  return {goal:`GOAL! ${p} scores for ${tn}`,own_goal:`Own goal — ${p} (${tn})`,penalty_goal:`PENALTY GOAL — ${p} (${tn})`,penalty_miss:`Penalty missed — ${p} (${tn})`,yellow:`Yellow card — ${p} (${tn})`,red:`Red card — ${p} (${tn})`,foul:`Foul — ${p} (${tn})`,offside:`Offside — ${tn}`,substitution:`Substitution — ${tn}`}[type]||type;
+}
+
+const BONUS_CATS=[{id:'payment',label:'Payment',icon:'💳'},{id:'punctuality',label:'Punctuality',icon:'⏰'},{id:'refreshments',label:'Refreshments',icon:'🧃'},{id:'attitude',label:'Attitude',icon:'💪'},{id:'custom',label:'Custom',icon:'⭐'}];
+
+function admBonus(){
+  const totals=Object.keys(TEAMS).map(tid=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:8px;"><div class="team-badge ${tid}">${tid[0].toUpperCase()}</div><span style="font-family:var(--fd);font-weight:900;font-style:italic;font-size:14px;">${TEAMS[tid].name}</span></div>
+      <span style="font-family:var(--fs);font-size:20px;color:var(--orange);">+${getBonusTotal(tid)}</span>
+    </div>`).join('');
+  const cats=BONUS_CATS.map(cat=>{
+    const rows=Object.keys(TEAMS).map(tid=>{
+      const val=(bonusPoints[tid]||{})[cat.id]||0;
+      return `<div class="bonus-team-row">
+        <div class="team-badge ${tid}">${tid[0].toUpperCase()}</div>
+        <span style="font-family:var(--fd);font-weight:800;font-size:13px;">${TEAMS[tid].name}</span>
+        <span style="font-family:var(--fs);font-size:18px;color:var(--orange);">+${val}</span>
+        <div class="bonus-stepper">
+          <button class="bonus-btn" onclick="adjustBonus('${tid}','${cat.id}',-1)">−</button>
+          <div class="bonus-val">${val}</div>
+          <button class="bonus-btn" onclick="adjustBonus('${tid}','${cat.id}',+1)">+</button>
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="adm-card"><div class="adm-card-head"><div class="adm-card-title">${cat.icon} ${cat.label}</div></div><div>${rows}</div></div>`;
+  }).join('');
+  return `<div class="adm-card"><div class="adm-card-head"><div class="adm-card-title">Bonus Points Summary</div></div><div>${totals}</div></div>${cats}`;
+}
+
+async function adjustBonus(teamId,cat,delta){
+  if(!bonusPoints[teamId])bonusPoints[teamId]={};
+  const cur=(bonusPoints[teamId][cat]||0);
+  const next=Math.max(0,cur+delta);
+  bonusPoints[teamId][cat]=next;
+  await sb.from('bonus_points').upsert([{team_id:teamId,category:cat,points:next}],{onConflict:'team_id,category'});
+  renderAdmin();
+}
+
+function admRefCodes(){
+  const rows=Object.values(matches).sort((a,b)=>a.match_num-b.match_num).map(m=>`
+    <div style="display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border);">
+      <div><span style="font-family:var(--fd);font-weight:800;font-size:14px;">${TEAMS[m.home_id]?.name} vs ${TEAMS[m.away_id]?.name}</span><br><span style="font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);">Match ${m.match_num}</span></div>
+      <span style="font-family:'Courier New',monospace;font-size:18px;font-weight:700;color:var(--violet);letter-spacing:2px;">${m.id}</span>
+      <button class="btn btn-sm btn-n" onclick="navigator.clipboard?.writeText('${m.id}').then(()=>alert('Copied: ${m.id}'))">Copy</button>
+    </div>`).join('');
+  const refUrl=location.origin+'/ref';
+  return `<div class="adm-card"><div class="adm-card-head"><div class="adm-card-title">Referee Codes</div></div>
+    <div style="padding:12px 14px 4px;font-size:13px;color:var(--muted);line-height:1.7;">Referee URL: <strong>${refUrl}</strong> — share with referees along with their match code.</div>
+    <div>${rows}</div></div>`;
+}
+</script>
+</body>
+</html>

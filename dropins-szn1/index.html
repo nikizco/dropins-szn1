@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Drop-Ins SZN1</title>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;0,900;1,800;1,900&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root{
+  --violet:#8000FF;--orange:#E8511A;--mantis:#6DC46D;--mantis-text:#3a9a3a;
+  --night:#0A0A0A;--white:#FFFFFF;--smoke:#F5F5F5;--border:#D8D8D8;--muted:#888;
+  --gb:2px solid #0A0A0A;--ls:0.02em;--lh:0.88;
+  --fd:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif;--fs:'Abril Fatface',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--fb);background:var(--white);color:var(--night);min-height:100vh;overflow-x:hidden;}
+
+/* ── HERO ── */
+.hero{background:var(--night);border-bottom:var(--gb);}
+.hero-top-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.hero-wordmark{font-family:var(--fs);font-size:20px;color:var(--white);}
+.hero-live{display:flex;align-items:center;gap:6px;font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--mantis);}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--mantis);animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.hero-body{padding:28px 20px 24px;}
+.hero-eyebrow{font-family:var(--fd);font-size:10px;font-weight:800;letter-spacing:5px;text-transform:uppercase;color:var(--orange);margin-bottom:10px;display:block;}
+.hero-title{font-family:var(--fd);font-weight:900;font-style:italic;font-size:clamp(52px,14vw,96px);line-height:0.85;letter-spacing:-0.01em;color:var(--white);margin-bottom:6px;}
+.hero-subtitle{font-family:var(--fd);font-size:14px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:20px;}
+.hero-powered{display:flex;align-items:center;gap:8px;}
+.hero-powered-text{font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.2);}
+.hero-powered-brand{font-family:var(--fs);font-size:14px;color:var(--orange);}
+
+/* ── HOW IT WORKS ── */
+.how-section{background:var(--night);border-bottom:var(--gb);}
+.how-head{padding:20px 20px 0;}
+.how-eyebrow{font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:5px;text-transform:uppercase;color:var(--orange);margin-bottom:8px;display:block;}
+.how-title{font-family:var(--fd);font-weight:900;font-style:italic;font-size:28px;color:var(--white);letter-spacing:var(--ls);margin-bottom:20px;}
+.how-steps{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,0.08);}
+@media(max-width:640px){.how-steps{grid-template-columns:1fr 1fr;}}
+.how-step{padding:16px;border-right:1px solid rgba(255,255,255,0.08);border-bottom:1px solid rgba(255,255,255,0.08);}
+.how-step:nth-child(4n){border-right:none;}
+@media(max-width:640px){.how-step:nth-child(2n){border-right:none;}}
+.how-step-num{font-family:var(--fs);font-size:36px;color:var(--orange);line-height:1;margin-bottom:8px;}
+.how-step-title{font-family:var(--fd);font-weight:900;font-style:italic;font-size:15px;letter-spacing:var(--ls);color:var(--white);margin-bottom:5px;}
+.how-step-desc{font-family:var(--fd);font-size:10px;font-weight:800;letter-spacing:1px;color:rgba(255,255,255,0.35);line-height:1.6;}
+.how-counts{border-top:1px solid rgba(255,255,255,0.08);padding:14px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.how-counts-label{font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--orange);}
+.how-count-pill{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);padding:4px 10px;font-family:var(--fd);font-size:10px;font-weight:800;letter-spacing:1px;color:rgba(255,255,255,0.5);}
+.how-tagline{padding:12px 20px;border-top:1px solid rgba(255,255,255,0.08);font-family:var(--fs);font-size:16px;color:rgba(255,255,255,0.15);}
+
+/* ── STICKY NAV ── */
+.sticky-nav{position:sticky;top:0;z-index:100;background:var(--night);border-bottom:var(--gb);height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;}
+.sticky-nav-title{font-family:var(--fd);font-weight:900;font-style:italic;font-size:16px;letter-spacing:var(--ls);color:var(--white);}
+
+/* ── LIVE STRIP ── */
+.live-strip{background:var(--night);border-bottom:2px solid #222;overflow:hidden;}
+.strip-header{display:flex;align-items:center;justify-content:space-between;padding:5px 16px;border-bottom:1px solid #222;}
+.strip-header-label{font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:var(--orange);display:flex;align-items:center;gap:6px;}
+.strip-board{display:flex;overflow-x:auto;min-height:60px;}
+.strip-board::-webkit-scrollbar{display:none;}
+.strip-card{border-right:1px solid #222;padding:8px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:0 10px;align-items:center;min-width:200px;flex-shrink:0;cursor:pointer;transition:background .1s;}
+.strip-card:hover{background:#1a1a1a;}
+.strip-card.live-card{border-left:3px solid var(--mantis);}
+.strip-card.upcoming-card{border-left:3px solid #333;}
+.sc-left{display:flex;flex-direction:column;align-items:center;gap:3px;padding-right:10px;border-right:1px solid #222;}
+.sc-dot{width:7px;height:7px;border-radius:50%;}
+.sc-dot.live{background:var(--mantis);animation:blink 1.4s infinite;}
+.sc-dot.upcoming{background:#444;}
+.sc-time{font-family:'Courier New',monospace;font-size:10px;color:#555;}
+.sc-centre{display:flex;flex-direction:column;gap:2px;padding:0 4px;}
+.sc-meta{font-family:var(--fd);font-size:8px;font-weight:800;letter-spacing:2px;text-transform:uppercase;}
+.sc-meta.live-meta{color:var(--mantis);}
+.sc-meta.up-meta{color:#444;}
+.sc-teams{display:flex;flex-direction:column;gap:1px;}
+.sc-team{font-family:var(--fd);font-weight:800;font-size:12px;color:rgba(255,255,255,0.6);}
+.sc-team.leading{color:var(--white);}
+.sc-right{text-align:right;padding-left:10px;border-left:1px solid #222;display:flex;flex-direction:column;gap:2px;}
+.sc-score{font-family:var(--fs);font-size:20px;color:rgba(255,255,255,0.3);line-height:1;}
+.sc-score.leading{color:var(--white);}
+.sc-score.no-score{font-family:var(--fd);font-size:10px;font-weight:800;color:#333;line-height:2.2;}
+
+/* ── TABS ── */
+.tab-row{display:flex;border-bottom:var(--gb);background:var(--white);}
+.tab-btn{flex:1;padding:13px 8px;border:none;background:transparent;font-family:var(--fd);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;transition:all .12s;}
+.tab-btn.active{color:var(--night);border-bottom-color:var(--night);}
+.tab-body{display:none;padding:16px;}.tab-body.active{display:block;}
+
+/* ── SEASON KING ── */
+.king-banner{background:var(--violet);border-bottom:var(--gb);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;}
+.king-label{font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.6);}
+.king-name{font-family:var(--fd);font-weight:900;font-style:italic;font-size:20px;letter-spacing:var(--ls);color:var(--white);}
+.king-pts{font-family:var(--fs);font-size:28px;color:var(--white);}
+
+/* ── STANDINGS ── */
+.standings-table{width:100%;border-collapse:collapse;border:var(--gb);margin-bottom:12px;}
+.standings-table th{padding:8px 10px;font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-align:left;border-bottom:var(--gb);background:var(--smoke);}
+.standings-table td{padding:11px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.standings-table tr:last-child td{border-bottom:none;}
+.team-badge{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:11px;font-weight:900;color:var(--white);flex-shrink:0;}
+.team-badge.black{background:var(--night);}
+.team-badge.red{background:#CC1111;}
+.team-badge.white{background:#ccc;color:var(--night);border:1px solid #999;}
+.team-name-cell{display:flex;align-items:center;gap:8px;}
+.team-name{font-family:var(--fd);font-weight:900;font-style:italic;font-size:15px;}
+.team-name.black{color:var(--night);}
+.team-name.red{color:#CC1111;}
+.team-name.white{color:var(--muted);}
+.captain-tag{font-family:var(--fd);font-size:8px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+.pts-cell{font-family:var(--fs);font-size:22px;color:var(--night);}
+.stat-cell{font-family:var(--fd);font-weight:800;font-size:13px;color:var(--night);}
+
+/* ── MATCH CARDS ── */
+.match-card{border:var(--gb);margin-bottom:10px;cursor:pointer;transition:box-shadow .12s;}
+.match-card:hover{box-shadow:4px 4px 0 var(--night);}
+.match-card-top{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--smoke);border-bottom:1px solid var(--border);}
+.match-meta{font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;}
+.chip-live{background:var(--mantis);color:var(--white);}
+.chip-done{background:var(--night);color:var(--white);}
+.chip-pending{background:var(--border);color:var(--muted);}
+.chip-time{background:var(--night);color:var(--white);font-family:'Courier New',monospace;font-size:10px;}
+.match-body{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 14px;gap:8px;}
+.match-team-side{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;}
+.match-team-name{font-family:var(--fd);font-weight:900;font-style:italic;font-size:18px;}
+.match-team-name.black{color:var(--night);}
+.match-team-name.red{color:#CC1111;}
+.match-team-name.white{color:var(--muted);}
+.match-score{font-family:var(--fs);font-size:52px;line-height:1;color:var(--night);}
+.match-score.win{color:var(--violet);}
+.match-score.loss{color:#ccc;}
+.match-vs-txt{font-family:var(--fd);font-size:12px;font-weight:800;color:var(--border);}
+.match-events{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px;min-height:16px;}
+
+/* ── SQUADS ── */
+.squad-card{border:var(--gb);margin-bottom:16px;}
+.squad-head{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;}
+.squad-head.black{background:var(--night);}
+.squad-head.red{background:#CC1111;}
+.squad-head.white{background:#e0e0e0;}
+.squad-name{font-family:var(--fd);font-weight:900;font-style:italic;font-size:28px;letter-spacing:var(--ls);}
+.squad-player-row{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--border);}
+.squad-player-row:last-child{border-bottom:none;}
+.player-pos{font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);width:32px;flex-shrink:0;}
+.player-name{font-family:var(--fd);font-weight:800;font-size:14px;color:var(--night);flex:1;}
+.player-name.captain{color:var(--violet);}
+.player-captain-badge{font-family:var(--fd);font-size:8px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--violet);background:rgba(128,0,255,0.08);padding:2px 6px;}
+.yellow-card-icon{width:10px;height:13px;background:#FFD700;border-radius:1px;display:inline-block;margin:0 1px;}
+.red-card-icon{width:10px;height:13px;background:#CC1111;border-radius:1px;display:inline-block;margin:0 1px;}
+.subs-head{padding:8px 16px;font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--orange);background:var(--smoke);border-top:1px solid var(--border);}
+
+/* ── MATCH MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:400;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-inner{background:var(--white);width:100%;max-width:540px;max-height:90vh;overflow-y:auto;border-top:var(--gb);border-left:var(--gb);border-right:var(--gb);}
+.modal-head{background:var(--night);padding:16px 18px;display:flex;justify-content:space-between;align-items:flex-start;}
+.modal-title{font-family:var(--fd);font-weight:900;font-style:italic;font-size:18px;color:var(--white);letter-spacing:var(--ls);}
+.modal-sub{font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-top:4px;}
+.modal-close{background:none;border:none;color:rgba(255,255,255,0.4);font-size:22px;cursor:pointer;}
+.modal-score-row{display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;padding:20px 16px;border-bottom:var(--gb);gap:8px;}
+.modal-team{text-align:center;}
+.modal-team-name{font-family:var(--fd);font-weight:900;font-style:italic;font-size:16px;}
+.modal-team-name.black{color:var(--night);}
+.modal-team-name.red{color:#CC1111;}
+.modal-team-name.white{color:var(--muted);}
+.modal-score{font-family:var(--fs);font-size:60px;line-height:1;color:var(--night);}
+.modal-score.win{color:var(--violet);}
+.modal-score.loss{color:#ddd;}
+.modal-center{text-align:center;}
+.modal-vs{font-family:var(--fd);font-size:11px;font-weight:800;color:var(--border);}
+.modal-status{font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+.event-feed{display:flex;flex-direction:column;gap:6px;}
+.event-row{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--smoke);}
+.event-text{font-family:var(--fd);font-weight:800;font-size:12px;color:var(--night);flex:1;}
+.event-time{font-family:'Courier New',monospace;font-size:10px;color:var(--muted);}
+.modal-actions{padding:14px 16px;display:flex;gap:0;}
+.modal-actions .btn{flex:1;border-right:var(--gb);}
+.modal-actions .btn:last-child{border-right:none;}
+
+/* ── BUTTONS ── */
+.btn{padding:12px 20px;border:var(--gb);background:transparent;cursor:pointer;font-family:var(--fd);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;transition:all .12s;border-radius:0;}
+.btn-v{background:var(--violet);color:var(--white);border-color:var(--violet);}
+.btn-v:hover{background:var(--orange);border-color:var(--orange);}
+.btn-n{background:var(--night);color:var(--white);}
+.btn-sm{padding:9px 14px;font-size:10px;}
+.fab{position:fixed;bottom:20px;right:20px;width:48px;height:48px;background:var(--night);border:var(--gb);color:var(--white);font-size:18px;cursor:pointer;z-index:200;display:flex;align-items:center;justify-content:center;text-decoration:none;}
+
+/* ── LOADING ── */
+.loading-overlay{position:fixed;inset:0;background:var(--night);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:16px;}
+.loading-wordmark{font-family:var(--fs);font-size:48px;color:var(--white);}
+.loading-sub{font-family:var(--fd);font-size:10px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,0.3);}
+.loading-bar{width:120px;height:2px;background:rgba(255,255,255,0.1);margin-top:8px;}
+.loading-bar-fill{height:2px;background:var(--orange);animation:loadfill 1.2s ease-in-out infinite;}
+@keyframes loadfill{0%{width:0;}100%{width:100%;}}
+.error-bar{background:#CC1111;color:var(--white);padding:10px 16px;font-family:var(--fd);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;display:none;}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loading">
+  <div class="loading-wordmark">hala</div>
+  <div class="loading-sub">Loading Drop-Ins SZN1</div>
+  <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+</div>
+
+<div id="error-bar" class="error-bar">⚠ Connection error — showing cached data</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-top-bar">
+    <span class="hero-wordmark">hala</span>
+    <div class="hero-live"><div class="live-dot"></div>Live</div>
+  </div>
+  <div class="hero-body">
+    <span class="hero-eyebrow">⚽ Football Tournament · Season 1</span>
+    <div class="hero-title">DROP-INS<br>SZN1</div>
+    <div class="hero-subtitle">3 Teams · Round Robin · Everything Counts</div>
+    <div class="hero-powered">
+      <span class="hero-powered-text">Powered by</span>
+      <span class="hero-powered-brand">hala</span>
+      <span style="font-family:var(--fs);font-size:12px;color:rgba(255,255,255,0.15);">find your flow.</span>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how-section">
+  <div class="how-head">
+    <span class="how-eyebrow">The Format</span>
+    <div class="how-title">How Drop-Ins Works</div>
+  </div>
+  <div class="how-steps">
+    <div class="how-step"><div class="how-step-num">1</div><div class="how-step-title">Draft Day</div><div class="how-step-desc">45 players. 3 captains randomly selected. Squads locked — formations, colors, routines chosen.</div></div>
+    <div class="how-step"><div class="how-step-num">2</div><div class="how-step-title">Match Day</div><div class="how-step-desc">Each team plays once against every opponent. Round robin. Every minute counts.</div></div>
+    <div class="how-step"><div class="how-step-num">3</div><div class="how-step-title">Points Count</div><div class="how-step-desc">Goals, wins, and bonuses all accumulate. Punctuality, payments, refreshments — it all adds up.</div></div>
+    <div class="how-step"><div class="how-step-num">4</div><div class="how-step-title">Season King</div><div class="how-step-desc">At the end of it all, one team stands above the rest. The Drop-Ins King is crowned.</div></div>
+  </div>
+  <div class="how-counts">
+    <span class="how-counts-label">Everything counts:</span>
+    <span class="how-count-pill">⚽ Goals</span>
+    <span class="how-count-pill">🏆 Wins</span>
+    <span class="how-count-pill">⏰ Punctuality</span>
+    <span class="how-count-pill">💳 Payments</span>
+    <span class="how-count-pill">🧃 Refreshments</span>
+    <span class="how-count-pill">💪 Attitude</span>
+  </div>
+  <div class="how-tagline">"Lace up those boots and get your warm ups in."</div>
+</div>
+
+<!-- STICKY NAV -->
+<div class="sticky-nav">
+  <span class="sticky-nav-title">Drop-Ins SZN1</span>
+  <div class="hero-live"><div class="live-dot"></div>Live</div>
+</div>
+
+<!-- LIVE STRIP -->
+<div class="live-strip" id="live-strip"></div>
+
+<!-- MAIN -->
+<div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="switchTab('standings')">Standings</button>
+    <button class="tab-btn" onclick="switchTab('matches')">Matches</button>
+    <button class="tab-btn" onclick="switchTab('squads')">Squads</button>
+  </div>
+  <div id="tab-standings" class="tab-body active"></div>
+  <div id="tab-matches" class="tab-body"></div>
+  <div id="tab-squads" class="tab-body"></div>
+</div>
+
+<a href="/admin" class="fab" title="Admin">⚙</a>
+
+<!-- MATCH MODAL -->
+<div class="modal-overlay" id="match-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-inner" id="modal-inner"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// TEAM DATA
+// ══════════════════════════════════════════
+const TEAMS={
+  black:{id:'black',name:'Black',captain:'Shakeel',formation:'4-3-3',
+    players:[{name:'Shiuann',pos:'GK'},{name:'Naim A',pos:'CB'},{name:'Emir M',pos:'CB'},{name:'Ali',pos:'RB'},{name:'Zuhdi R',pos:'LB'},{name:'Kimmz',pos:'CM'},{name:'Shakeel',pos:'CM',captain:true},{name:'Farriz',pos:'CM'},{name:'Mughniy',pos:'LW'},{name:'Shaikh H',pos:'RW'},{name:'Nabil',pos:'ST'}],
+    subs:['Adam A','Ajie','Jamie D','Sirajul']},
+  red:{id:'red',name:'Red',captain:'Colin',formation:'3-5-2',
+    players:[{name:'Wei Xian',pos:'GK'},{name:'Marcus W',pos:'CB'},{name:'Zhong You',pos:'CB'},{name:'Delon C',pos:'CB'},{name:'Pavel',pos:'RWB'},{name:'Brando',pos:'LWB'},{name:'Afshin',pos:'CM'},{name:'Haziq',pos:'CM'},{name:'Colin',pos:'CM',captain:true},{name:'Shafiq S',pos:'ST'},{name:'Akif',pos:'ST'}],
+    subs:['Moustafa','Amir','Shammrad','Dali']},
+  white:{id:'white',name:'White',captain:'Rizal',formation:'3-4-3',
+    players:[{name:'Jay Boh',pos:'GK'},{name:'Jonathan C',pos:'CB'},{name:'Jimsii',pos:'CB'},{name:'Syaqil',pos:'CB'},{name:'Arvind',pos:'RWB'},{name:'Rahul',pos:'LWB'},{name:'Syafiq R',pos:'CM'},{name:'P Adam',pos:'CM'},{name:'Rizal',pos:'LW',captain:true},{name:'Hazeeq',pos:'RW'},{name:'Haseef',pos:'ST'}],
+    subs:['Ervin C','Brian T','Izhar','Chaen']}
+};
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let sb=null, matches={}, events=[], bonusPoints={}, playerCards={};
+let curTab='standings';
+
+// ══════════════════════════════════════════
+// SUPABASE INIT
+// ══════════════════════════════════════════
+async function initSupabase(){
+  try{
+    sb=supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    await loadAll();
+    subscribeRealtime();
+    hideLoading();
+    render();
+  }catch(e){
+    console.error('Supabase init failed:',e);
+    document.getElementById('error-bar').style.display='block';
+    hideLoading();
+    render();
+  }
+}
+
+function hideLoading(){
+  const el=document.getElementById('loading');
+  if(el){el.style.opacity='0';el.style.transition='opacity .4s';setTimeout(()=>el.remove(),400);}
+}
+
+async function loadAll(){
+  const [mRes,eRes,bRes,cRes]=await Promise.all([
+    sb.from('matches').select('*').order('match_num'),
+    sb.from('events').select('*').order('created_at'),
+    sb.from('bonus_points').select('*'),
+    sb.from('player_cards').select('*'),
+  ]);
+  if(mRes.data) mRes.data.forEach(m=>{matches[m.id]=m;});
+  if(eRes.data) events=eRes.data;
+  if(bRes.data){
+    bRes.data.forEach(b=>{
+      if(!bonusPoints[b.team_id])bonusPoints[b.team_id]={};
+      bonusPoints[b.team_id][b.category]=b.points;
+    });
+  }
+  if(cRes.data){
+    cRes.data.forEach(c=>{
+      const key=`${c.team_id}_${c.player_name}`;
+      if(!playerCards[key])playerCards[key]=[];
+      playerCards[key].push(c.card_type);
+    });
+  }
+}
+
+// ══════════════════════════════════════════
+// REALTIME
+// ══════════════════════════════════════════
+function subscribeRealtime(){
+  sb.channel('public-changes')
+    .on('postgres_changes',{event:'*',schema:'public',table:'matches'},payload=>{
+      const m=payload.new;
+      if(m&&m.id){matches[m.id]=m;}
+      render();
+    })
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'events'},payload=>{
+      if(payload.new){events.push(payload.new);}
+      render();
+    })
+    .subscribe();
+}
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+function getBonusTotal(teamId){
+  const b=bonusPoints[teamId]||{};
+  return Object.values(b).reduce((s,v)=>s+(v||0),0);
+}
+
+function getStandings(){
+  const std={};
+  Object.keys(TEAMS).forEach(t=>{std[t]={id:t,p:0,w:0,d:0,l:0,gf:0,ga:0,matchPts:0};});
+  Object.values(matches).forEach(m=>{
+    if(m.status!=='done'||m.home_score===null||m.home_score===undefined)return;
+    const h=m.home_id,a=m.away_id;
+    std[h].p++;std[a].p++;
+    std[h].gf+=m.home_score;std[h].ga+=m.away_score;
+    std[a].gf+=m.away_score;std[a].ga+=m.home_score;
+    if(m.home_score>m.away_score){std[h].w++;std[h].matchPts+=3;std[a].l++;}
+    else if(m.home_score<m.away_score){std[a].w++;std[a].matchPts+=3;std[h].l++;}
+    else{std[h].d++;std[a].d++;std[h].matchPts++;std[a].matchPts++;}
+  });
+  return Object.values(std).map(t=>({
+    ...t,bonus:getBonusTotal(t.id),pts:t.matchPts+getBonusTotal(t.id)
+  })).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);
+}
+
+function evIcon(type){return{goal:'⚽',own_goal:'⚽',penalty_goal:'⚽',penalty_miss:'❌',yellow:'🟨',red:'🟥',foul:'📋',offside:'🚩',substitution:'🔄',half:'⏱',ft:'🏁'}[type]||'•';}
+
+function getMatchEvents(matchId){return events.filter(e=>e.match_id===matchId);}
+
+// ══════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════
+function render(){
+  renderLiveStrip();
+  if(curTab==='standings')renderStandings();
+  else if(curTab==='matches')renderMatches();
+  else if(curTab==='squads')renderSquads();
+}
+
+function switchTab(tab){
+  curTab=tab;
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['standings','matches','squads'][i]===tab));
+  document.querySelectorAll('.tab-body').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  render();
+}
+
+function renderLiveStrip(){
+  const strip=document.getElementById('live-strip');
+  if(!strip)return;
+  const live=Object.values(matches).filter(m=>m.status==='live');
+  const upcoming=Object.values(matches).filter(m=>m.status==='pending'&&m.scheduled_time).sort((a,b)=>(a.scheduled_time||'').localeCompare(b.scheduled_time||''));
+  const shown=[...live,...upcoming.slice(0,4)];
+  if(!shown.length){
+    strip.innerHTML=`<div class="strip-header"><div class="strip-header-label">Matches</div><span style="font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#333;">No live or scheduled matches</span></div>`;
+    return;
+  }
+  const cards=shown.map(m=>{
+    const isLive=m.status==='live';
+    const h=TEAMS[m.home_id],a=TEAMS[m.away_id];
+    if(!h||!a)return'';
+    const hL=(m.home_score||0)>(m.away_score||0),aL=(m.away_score||0)>(m.home_score||0);
+    const hasScore=m.home_score!==null&&m.home_score!==undefined;
+    return `<div class="strip-card ${isLive?'live-card':'upcoming-card'}" onclick="openModal('${m.id}')">
+      <div class="sc-left">
+        <div class="sc-dot ${isLive?'live':'upcoming'}"></div>
+        <span style="font-size:16px;">⚽</span>
+        <div class="sc-time">${isLive?'LIVE':m.scheduled_time||'TBC'}</div>
+      </div>
+      <div class="sc-centre">
+        <div class="sc-meta ${isLive?'live-meta':'up-meta'}">Match ${m.match_num}</div>
+        <div class="sc-teams">
+          <div class="sc-team ${hL?'leading':''}">${h.name}</div>
+          <div class="sc-team ${aL?'leading':''}">${a.name}</div>
+        </div>
+      </div>
+      <div class="sc-right">
+        ${hasScore
+          ?`<div class="sc-score ${hL?'leading':''}">${m.home_score}</div><div class="sc-score ${aL?'leading':''}">${m.away_score}</div>`
+          :`<div class="sc-score no-score">—</div><div class="sc-score no-score">—</div>`}
+      </div>
+    </div>`;
+  }).join('');
+  strip.innerHTML=`
+    <div class="strip-header">
+      <div class="strip-header-label">${live.length>0?'<span class="live-dot" style="width:6px;height:6px;display:inline-block;border-radius:50%;background:var(--mantis);animation:blink 1.4s infinite;margin-right:2px;"></span>':''} ${live.length>0?live.length+' Live':'Upcoming'}</div>
+      <span style="font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#444;">scroll →</span>
+    </div>
+    <div class="strip-board">${cards}</div>`;
+}
+
+function renderStandings(){
+  const std=getStandings();
+  const leader=std[0];
+  const kingBanner=leader&&leader.pts>0?`
+    <div class="king-banner">
+      <div><div class="king-label">👑 Season Leader</div><div class="king-name">${TEAMS[leader.id].name}</div></div>
+      <div style="text-align:right;"><div class="king-label">Total Points</div><div class="king-pts">${leader.pts}</div></div>
+    </div>`:'';
+  const rows=std.map((t,i)=>{
+    const gd=t.gf-t.ga;const isLeader=i===0&&t.pts>0;
+    return `<tr style="${isLeader?'background:rgba(128,0,255,0.04);':''}">
+      <td><div class="team-name-cell">
+        <span style="font-family:var(--fs);font-size:18px;${isLeader?'color:var(--violet)':'color:var(--muted)'};">${isLeader?'👑':(i+1)}</span>
+        <div class="team-badge ${t.id}">${t.id[0].toUpperCase()}</div>
+        <div><div class="team-name ${t.id}">${TEAMS[t.id].name}</div><div class="captain-tag">Cap: ${TEAMS[t.id].captain}</div></div>
+      </div></td>
+      <td class="stat-cell">${t.p}</td><td class="stat-cell">${t.w}</td>
+      <td class="stat-cell">${t.d}</td><td class="stat-cell">${t.l}</td>
+      <td class="stat-cell" style="color:${gd>0?'var(--mantis-text)':gd<0?'#CC1111':'var(--muted)'};">${gd>0?'+':''}${gd}</td>
+      <td class="stat-cell" style="color:var(--orange);">+${t.bonus}</td>
+      <td class="pts-cell" style="${isLeader?'color:var(--violet);':''}">${t.pts}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('tab-standings').innerHTML=`
+    ${kingBanner}
+    <div style="padding:12px 0 8px;">
+      <table class="standings-table">
+        <thead><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th style="color:var(--orange);">Bonus</th><th>PTS</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div style="font-family:var(--fd);font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);line-height:2;padding-bottom:8px;">
+      Win = 3pts · Draw = 1pt · Loss = 0pts · Bonus pts for punctuality, payments & more
+    </div>`;
+}
+
+function renderMatches(){
+  const cards=Object.values(matches).sort((a,b)=>a.match_num-b.match_num).map(m=>{
+    const h=TEAMS[m.home_id],a=TEAMS[m.away_id];
+    if(!h||!a)return'';
+    const hW=m.status==='done'&&m.home_score>m.away_score;
+    const aW=m.status==='done'&&m.away_score>m.home_score;
+    const statusChip=m.status==='live'?`<span class="chip chip-live">● Live</span>`:
+      m.status==='done'?`<span class="chip chip-done">FT</span>`:
+      m.scheduled_time?`<span class="chip chip-time">${m.scheduled_time}</span>`:
+      `<span class="chip chip-pending">Pending</span>`;
+    const mEvs=getMatchEvents(m.id);
+    const homeEvs=mEvs.filter(e=>e.team_id===m.home_id).map(e=>`<span title="${e.description||''}">${evIcon(e.type)}</span>`).join('');
+    const awayEvs=mEvs.filter(e=>e.team_id===m.away_id).map(e=>`<span title="${e.description||''}">${evIcon(e.type)}</span>`).join('');
+    return `<div class="match-card" onclick="openModal('${m.id}')">
+      <div class="match-card-top"><span class="match-meta">Match ${m.match_num}</span>${statusChip}</div>
+      <div class="match-body">
+        <div class="match-team-side">
+          <div class="match-team-name ${m.home_id}">${h.name}</div>
+          <div class="match-events">${homeEvs}</div>
+          <div class="match-score ${hW?'win':aW?'loss':''}">${m.home_score!==null&&m.home_score!==undefined?m.home_score:'–'}</div>
+        </div>
+        <div><div class="match-vs-txt">VS</div></div>
+        <div class="match-team-side">
+          <div class="match-team-name ${m.away_id}">${a.name}</div>
+          <div class="match-events">${awayEvs}</div>
+          <div class="match-score ${aW?'win':hW?'loss':''}">${m.away_score!==null&&m.away_score!==undefined?m.away_score:'–'}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('tab-matches').innerHTML=`
+    <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:12px;padding-bottom:8px;border-bottom:var(--gb);">
+      <span style="font-family:var(--fd);font-weight:900;font-style:italic;font-size:20px;letter-spacing:var(--ls);">Matches</span>
+      <span style="font-family:var(--fd);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);">Tap for details</span>
+    </div>${cards}`;
+}
+
+function renderSquads(){
+  const html=Object.values(TEAMS).map(t=>{
+    const isDark=t.id==='black'||t.id==='red';
+    const playerRows=t.players.map(p=>{
+      const key=`${t.id}_${p.name}`;
+      const yellows=(playerCards[key]||[]).filter(c=>c==='yellow').length;
+      const reds=(playerCards[key]||[]).filter(c=>c==='red').length;
+      return `<div class="squad-player-row">
+        <span class="player-pos">${p.pos}</span>
+        <span class="player-name ${p.captain?'captain':''}">${p.name}${p.captain?' (C)':''}</span>
+        ${p.captain?`<span class="player-captain-badge">Captain</span>`:''}
+        <div style="display:flex;gap:2px;">${'<span class="yellow-card-icon"></span>'.repeat(yellows)}${'<span class="red-card-icon"></span>'.repeat(reds)}</div>
+      </div>`;
+    }).join('');
+    const subsHTML=t.subs.map(s=>`<div class="squad-player-row"><span class="player-pos">SUB</span><span class="player-name">${s}</span></div>`).join('');
+    return `<div class="squad-card">
+      <div class="squad-head ${t.id}">
+        <div>
+          <div class="squad-name" style="color:${isDark?'#fff':'#111'};">${t.name}</div>
+          <div style="font-family:var(--fd);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${isDark?'rgba(255,255,255,0.4)':'rgba(0,0,0,0.35)'};">Cap: ${t.captain} · ${t.formation}</div>
+        </div>
+        <div class="team-badge ${t.id}" style="width:40px;height:40px;font-size:18px;">${t.name[0]}</div>
+      </div>
+      <div>${playerRows}</div>
+      <div class="subs-head">Substitutes</div>
+      ${subsHTML}
+    </div>`;
+  }).join('');
+  document.getElementById('tab-squads').innerHTML=html;
+}
+
+// ══════════════════════════════════════════
+// MATCH MODAL
+// ══════════════════════════════════════════
+function openModal(matchId){
+  const m=matches[matchId];if(!m)return;
+  const h=TEAMS[m.home_id],a=TEAMS[m.away_id];
+  const hW=m.status==='done'&&m.home_score>m.away_score;
+  const aW=m.status==='done'&&m.away_score>m.home_score;
+  const statusColor=m.status==='live'?'var(--mantis)':m.status==='done'?'var(--muted)':'#ccc';
+  const mEvs=getMatchEvents(matchId);
+  const evRows=mEvs.length?mEvs.map(e=>`
+    <div class="event-row">
+      <span style="font-size:14px;">${evIcon(e.type)}</span>
+      <span class="event-text">${e.description||e.type}</span>
+      <span class="event-time">${e.minute?e.minute+"'":''}</span>
+    </div>`).join(''):`<div style="padding:12px;font-family:var(--fd);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);">No events yet</div>`;
+  document.getElementById('modal-inner').innerHTML=`
+    <div class="modal-head">
+      <div><div class="modal-title">${h.name} vs ${a.name}</div><div class="modal-sub">Match ${m.match_num} · Drop-Ins SZN1${m.scheduled_time?' · '+m.scheduled_time:''}</div></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-score-row">
+      <div class="modal-team"><div class="modal-team-name ${m.home_id}">${h.name}</div><div class="modal-score ${hW?'win':aW?'loss':''}">${m.home_score!==null&&m.home_score!==undefined?m.home_score:'–'}</div></div>
+      <div class="modal-center"><div class="modal-vs">VS</div><div class="modal-status" style="color:${statusColor};">${m.status==='done'?'FT':m.status.toUpperCase()}</div></div>
+      <div class="modal-team"><div class="modal-team-name ${m.away_id}">${a.name}</div><div class="modal-score ${aW?'win':hW?'loss':''}">${m.away_score!==null&&m.away_score!==undefined?m.away_score:'–'}</div></div>
+    </div>
+    <div style="padding:14px 16px;border-bottom:var(--gb);">
+      <div style="font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Match Events</div>
+      <div class="event-feed">${evRows}</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-sm" onclick="shareMatch('${matchId}')">Share →</button>
+    </div>`;
+  document.getElementById('match-modal').classList.add('open');
+}
+function closeModal(){document.getElementById('match-modal').classList.remove('open');}
+function shareMatch(id){const m=matches[id];const h=TEAMS[m.home_id],a=TEAMS[m.away_id];const txt=`${h.name} ${m.home_score??'–'} – ${m.away_score??'–'} ${a.name} | Drop-Ins SZN1`;if(navigator.share){navigator.share({title:txt,url:location.href});}else{navigator.clipboard?.writeText(location.href).then(()=>alert('Link copied!'));}}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+initSupabase();
+</script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Referee — Drop-Ins SZN1</title>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;0,900;1,800;1,900&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root{--violet:#8000FF;--orange:#E8511A;--mantis:#6DC46D;--night:#0A0A0A;--white:#FFFFFF;--smoke:#F5F5F5;--border:#D8D8D8;--muted:#888;--gb:2px solid #0A0A0A;--ls:0.02em;--fd:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif;--fs:'Abril Fatface',serif;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--fb);background:#111;color:var(--night);min-height:100vh;}
+.ref-nav{background:var(--night);border-bottom:var(--gb);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;}
+.ref-nav-brand{font-family:var(--fs);font-size:18px;color:var(--white);}
+.ref-body{max-width:520px;margin:0 auto;padding:14px 12px 40px;}
+.btn{padding:12px 20px;border:var(--gb);background:transparent;cursor:pointer;font-family:var(--fd);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;transition:all .12s;border-radius:0;}
+.btn-v{background:var(--violet);color:var(--white);border-color:var(--violet);}
+.btn-n{background:var(--night);color:var(--white);}
+.btn-sm{padding:8px 14px;font-size:10px;}
+.f-label{font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px;}
+.f-input{width:100%;padding:10px 12px;border:var(--gb);font-family:var(--fb);font-size:14px;outline:none;margin-bottom:14px;background:var(--white);}
+.f-input:focus{border-color:var(--violet);}
+
+/* SHEET */
+.sheet{background:var(--white);border-radius:4px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.5);}
+.sh-head{background:var(--night);padding:14px 16px;}
+.sh-teams{font-family:var(--fd);font-weight:900;font-style:italic;font-size:14px;color:var(--white);line-height:1.5;}
+.sh-detail{font-family:var(--fd);font-size:8px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-top:5px;}
+/* Timer */
+.sh-timer-row{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #e8e8e8;background:var(--smoke);}
+.sh-timer-face{background:#111;border-radius:10px;border:2px solid #2a2a2a;box-shadow:inset 0 2px 8px rgba(0,0,0,0.8);padding:8px 14px;text-align:center;min-width:110px;}
+.sh-timer-label{font-family:var(--fd);font-size:8px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:3px;}
+.sh-timer-digits{font-family:'Courier New',monospace;font-size:24px;font-weight:700;color:#00e676;letter-spacing:3px;text-shadow:0 0 10px rgba(0,230,118,0.4);}
+.sh-timer-digits.paused{color:#ff9800;text-shadow:0 0 10px rgba(255,152,0,0.3);}
+.sh-timer-digits.stopped{color:#444;text-shadow:none;}
+.sh-timer-half{font-family:var(--fd);font-size:8px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.2);margin-top:3px;}
+.sh-tc{display:flex;gap:5px;}
+.sh-tc-btn{border:none;border-radius:6px;padding:8px 10px;cursor:pointer;font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .12s;}
+.sh-tc-btn:active{transform:scale(0.93);}
+.sh-tc-start{background:var(--mantis);color:#fff;box-shadow:0 2px 8px rgba(109,196,109,0.35);}
+.sh-tc-pause{background:var(--orange);color:#fff;box-shadow:0 2px 8px rgba(232,81,26,0.35);}
+.sh-tc-reset{background:#333;color:rgba(255,255,255,0.5);}
+.sh-tc-half{background:var(--violet);color:#fff;box-shadow:0 2px 8px rgba(128,0,255,0.3);}
+.sh-tc-icon{font-size:13px;line-height:1;}
+/* Score panel */
+.sh-score-panel{display:grid;grid-template-columns:1fr 56px 1fr;border-bottom:1px solid #e8e8e8;}
+.sh-score-side{padding:16px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.sh-team-name{font-family:var(--fd);font-weight:900;font-style:italic;font-size:12px;text-transform:uppercase;}
+.sh-team-name.black{color:var(--night);}
+.sh-team-name.red{color:#CC1111;}
+.sh-team-name.white{color:var(--muted);}
+.sh-big-score{font-family:var(--fs);font-size:76px;line-height:1;color:var(--night);user-select:none;}
+.sh-score-centre{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+.sh-vs{font-family:var(--fd);font-size:10px;font-weight:800;color:var(--border);}
+.sh-half-label{font-family:var(--fd);font-size:8px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+/* Goal buttons */
+.sh-goal-zone{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e8e8e8;}
+.sh-goal-btn{position:relative;padding:22px 10px;border:none;background:var(--white);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-right:1px solid #e8e8e8;-webkit-tap-highlight-color:transparent;user-select:none;transition:background .08s;}
+.sh-goal-btn:last-child{border-right:none;}
+.sh-goal-btn:active{background:#f5f5f5;}
+.sh-goal-btn::before{content:'';position:absolute;inset:5px;border:2.5px solid #e0e0e0;border-radius:8px;pointer-events:none;transition:border-color .08s;}
+.sh-goal-btn:active::before{border-color:var(--violet);}
+.sh-goal-team{font-family:var(--fd);font-weight:800;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);position:relative;z-index:1;}
+.sh-goal-num{font-family:var(--fs);font-size:46px;line-height:1;color:var(--night);position:relative;z-index:1;}
+.sh-goal-hint{font-family:var(--fd);font-size:8px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#ccc;position:relative;z-index:1;}
+/* Pills */
+.sh-pills{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px;border-bottom:1px solid #e8e8e8;background:var(--smoke);}
+.sh-pill{display:flex;align-items:center;gap:5px;padding:7px 11px;border:2px solid #ddd;border-radius:20px;background:var(--white);cursor:pointer;font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--night);-webkit-tap-highlight-color:transparent;transition:all .1s;}
+.sh-pill:active{transform:scale(0.95);}
+.sh-pill.yellow{border-color:#FFD700;color:#a08000;}
+.sh-pill.red-c{border-color:#CC1111;color:#CC1111;}
+.sh-pill.foul{border-color:var(--orange);color:var(--orange);}
+.sh-pill.pen{border-color:var(--violet);color:var(--violet);}
+.sh-pill.undo{border-color:var(--muted);color:var(--muted);}
+.sh-pill-icon{font-size:12px;}
+/* Controls */
+.sh-controls{padding:10px 12px;display:flex;gap:8px;border-bottom:1px solid #e8e8e8;}
+.sh-controls .btn{flex:1;}
+/* Log */
+.sh-log{max-height:220px;overflow-y:auto;}
+.sh-log-head{position:sticky;top:0;background:var(--night);color:var(--white);padding:7px 14px;font-family:var(--fd);font-size:9px;font-weight:800;letter-spacing:3px;text-transform:uppercase;}
+.sh-log-item{display:flex;gap:8px;align-items:flex-start;padding:7px 14px;border-bottom:1px solid #f0f0f0;font-size:12px;}
+.sh-log-time{font-family:'Courier New',monospace;font-size:9px;color:var(--muted);white-space:nowrap;flex-shrink:0;padding-top:1px;}
+.sh-log-text{font-family:var(--fd);font-size:11px;font-weight:700;color:var(--night);line-height:1.4;}
+.error-bar{background:#CC1111;color:var(--white);padding:8px 12px;font-family:var(--fd);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;display:none;margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<nav class="ref-nav">
+  <span class="ref-nav-brand">hala · ref</span>
+  <a href="/" style="font-family:var(--fd);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.4);text-decoration:none;">Exit</a>
+</nav>
+
+<div class="ref-body" id="ref-body">
+  <div class="sheet" style="margin-top:16px;">
+    <div class="sh-head"><div style="font-family:var(--fd);font-weight:900;font-style:italic;font-size:16px;color:var(--white);">Referee Access</div></div>
+    <div style="padding:16px;">
+      <div id="ref-err" class="error-bar">Match not found. Check code.</div>
+      <label class="f-label">Match Code</label>
+      <input class="f-input" type="text" id="ref-code" placeholder="e.g. BLK-RED" maxlength="10" style="text-transform:uppercase;font-family:'Courier New',monospace;font-size:18px;text-align:center;" onkeydown="if(event.key==='Enter')refAuth()">
+      <button class="btn btn-v" style="width:100%;" onclick="refAuth()">Open Scoresheet →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TEAMS={
+  black:{id:'black',name:'Black'},
+  red:{id:'red',name:'Red'},
+  white:{id:'white',name:'White'}
+};
+
+let sb=null, refMatch=null, refState={timerRunning:false,timerOffset:0,matchStart:Date.now(),half:1}, localLog=[];
+
+window.addEventListener('DOMContentLoaded',()=>{
+  sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+});
+
+async function refAuth(){
+  const code=document.getElementById('ref-code')?.value.trim().toUpperCase();
+  if(!code)return;
+  const{data,error}=await sb.from('matches').select('*').eq('id',code).single();
+  if(error||!data){document.getElementById('ref-err').style.display='block';return;}
+  refMatch=data;
+  refState={timerRunning:false,timerOffset:0,matchStart:Date.now(),half:1};
+  localLog=[];
+  renderSheet();
+}
+
+function getElapsed(){
+  return refState.timerRunning
+    ?Math.floor((Date.now()-refState.matchStart)/1000)+(refState.timerOffset||0)
+    :(refState.timerOffset||0);
+}
+
+function getMinute(){return Math.floor(getElapsed()/60)+(refState.half===2?45:0);}
+function ts(){return new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+function evIcon(type){return{goal:'⚽',own_goal:'⚽',penalty_goal:'⚽',penalty_miss:'❌',yellow:'🟨',red:'🟥',foul:'📋',offside:'🚩',substitution:'🔄',half:'⏱',ft:'🏁'}[type]||'•';}
+
+function renderSheet(){
+  if(!refMatch)return;
+  const m=refMatch;
+  const h=TEAMS[m.home_id]||{name:m.home_id};
+  const a=TEAMS[m.away_id]||{name:m.away_id};
+  const running=refState.timerRunning;
+  const elapsed=getElapsed();
+  const mm=String(Math.floor(elapsed/60)).padStart(2,'0');
+  const ss=String(elapsed%60).padStart(2,'0');
+  const logHTML=localLog.slice().reverse().slice(0,15).map(e=>`
+    <div class="sh-log-item">
+      <span class="sh-log-time">${e.minute?e.minute+"'":e.time}</span>
+      <span style="font-size:12px;">${evIcon(e.type)}</span>
+      <span class="sh-log-text">${e.desc}</span>
+    </div>`).join('')||`<div style="padding:12px 14px;font-family:var(--fd);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);">No events yet</div>`;
+
+  document.getElementById('ref-body').innerHTML=`
+  <div class="sheet" style="margin-top:14px;">
+    <div class="sh-head">
+      <div class="sh-teams">${h.name} vs ${a.name}</div>
+      <div class="sh-detail">Drop-Ins SZN1 · Match ${m.match_num} · Half ${refState.half}</div>
+    </div>
+    <div class="sh-timer-row">
+      <div class="sh-timer-face">
+        <div class="sh-timer-label">Match Time</div>
+        <div class="sh-timer-digits ${!running&&elapsed>0?'paused':!running?'stopped':''}">${mm}:${ss}</div>
+        <div class="sh-timer-half">Half ${refState.half}</div>
+      </div>
+      <div class="sh-tc">
+        ${!running
+          ?`<button class="sh-tc-btn sh-tc-start" onclick="timerStart()"><span class="sh-tc-icon">▶</span>Start</button>`
+          :`<button class="sh-tc-btn sh-tc-pause" onclick="timerPause()"><span class="sh-tc-icon">⏸</span>Pause</button>`}
+        <button class="sh-tc-btn sh-tc-reset" onclick="timerReset()"><span class="sh-tc-icon">↺</span>Reset</button>
+        <button class="sh-tc-btn sh-tc-half" onclick="endHalf()"><span class="sh-tc-icon">½</span>Half</button>
+      </div>
+    </div>
+    <div class="sh-score-panel">
+      <div class="sh-score-side">
+        <div class="sh-team-name ${m.home_id}">${h.name}</div>
+        <div class="sh-big-score">${m.home_score??0}</div>
+      </div>
+      <div class="sh-score-centre">
+        <div class="sh-vs">VS</div>
+        <div class="sh-half-label">H${refState.half}</div>
+      </div>
+      <div class="sh-score-side">
+        <div class="sh-team-name ${m.away_id}">${a.name}</div>
+        <div class="sh-big-score">${m.away_score??0}</div>
+      </div>
+    </div>
+    <div class="sh-goal-zone">
+      <button class="sh-goal-btn" onclick="refGoal('${m.home_id}')">
+        <span class="sh-goal-team">${h.name}</span>
+        <span class="sh-goal-num">+1</span>
+        <span class="sh-goal-hint">⚽ Goal</span>
+      </button>
+      <button class="sh-goal-btn" onclick="refGoal('${m.away_id}')">
+        <span class="sh-goal-team">${a.name}</span>
+        <span class="sh-goal-num">+1</span>
+        <span class="sh-goal-hint">⚽ Goal</span>
+      </button>
+    </div>
+    <div class="sh-pills">
+      <button class="sh-pill yellow" onclick="refCard('yellow','${m.home_id}')"><span class="sh-pill-icon">🟨</span>${h.name} Yellow</button>
+      <button class="sh-pill yellow" onclick="refCard('yellow','${m.away_id}')"><span class="sh-pill-icon">🟨</span>${a.name} Yellow</button>
+      <button class="sh-pill red-c" onclick="refCard('red','${m.home_id}')"><span class="sh-pill-icon">🟥</span>${h.name} Red</button>
+      <button class="sh-pill red-c" onclick="refCard('red','${m.away_id}')"><span class="sh-pill-icon">🟥</span>${a.name} Red</button>
+      <button class="sh-pill foul" onclick="refFoul('${m.home_id}')"><span class="sh-pill-icon">📋</span>${h.name} Foul</button>
+      <button class="sh-pill foul" onclick="refFoul('${m.away_id}')"><span class="sh-pill-icon">📋</span>${a.name} Foul</button>
+      <button class="sh-pill pen" onclick="refPen('${m.home_id}')"><span class="sh-pill-icon">⚡</span>${h.name} Pen</button>
+      <button class="sh-pill pen" onclick="refPen('${m.away_id}')"><span class="sh-pill-icon">⚡</span>${a.name} Pen</button>
+      <button class="sh-pill" onclick="refOffside()"><span class="sh-pill-icon">🚩</span>Offside</button>
+      <button class="sh-pill undo" onclick="refUndo()"><span class="sh-pill-icon">↩</span>Undo</button>
+    </div>
+    <div class="sh-controls">
+      <button class="btn btn-sm" style="background:var(--night);color:#fff;" onclick="endHalf()">End Half ${refState.half}</button>
+      <button class="btn btn-v btn-sm" onclick="refFullTime()">✓ Full Time</button>
+    </div>
+    <div class="sh-log">
+      <div class="sh-log-head">Match Log</div>
+      ${logHTML}
+    </div>
+  </div>`;
+}
+
+// Timer
+function timerStart(){if(refState.timerRunning)return;refState.timerRunning=true;refState.matchStart=Date.now();renderSheet();}
+function timerPause(){if(!refState.timerRunning)return;refState.timerOffset=getElapsed();refState.timerRunning=false;renderSheet();}
+function timerReset(){if(!confirm('Reset timer?'))return;refState.timerRunning=false;refState.timerOffset=0;refState.matchStart=Date.now();renderSheet();}
+
+// Events
+async function refGoal(teamId){
+  const minute=getMinute();
+  const tn=TEAMS[teamId]?.name||teamId;
+  const desc=`GOAL! ${tn} — ${minute}'`;
+  const field=teamId===refMatch.home_id?'home_score':'away_score';
+  const cur=refMatch[field]||0;
+  await sb.from('matches').update({[field]:cur+1,status:'live',updated_at:new Date().toISOString()}).eq('id',refMatch.id);
+  refMatch[field]=cur+1;
+  if(refMatch.status==='pending')refMatch.status='live';
+  await logEv('goal',teamId,'',minute,desc);
+  renderSheet();
+}
+
+async function refCard(type,teamId){
+  const minute=getMinute();const tn=TEAMS[teamId]?.name||teamId;
+  const desc=`${type==='yellow'?'Yellow':'Red'} card — ${tn} ${minute}'`;
+  await logEv(type,teamId,'',minute,desc);
+  renderSheet();
+}
+
+async function refFoul(teamId){
+  const minute=getMinute();const tn=TEAMS[teamId]?.name||teamId;
+  await logEv('foul',teamId,'',minute,`Foul — ${tn} ${minute}'`);
+  renderSheet();
+}
+
+async function refPen(teamId){
+  const minute=getMinute();const tn=TEAMS[teamId]?.name||teamId;
+  await logEv('penalty',teamId,'',minute,`Penalty awarded — ${tn} ${minute}'`);
+  renderSheet();
+}
+
+async function refOffside(){
+  const minute=getMinute();
+  await logEv('offside','','',minute,`Offside ${minute}'`);
+  renderSheet();
+}
+
+async function refUndo(){
+  if(!localLog.length)return;
+  const last=localLog.pop();
+  // Reverse goal if needed
+  if(last.type==='goal'){
+    const field=last.teamId===refMatch.home_id?'home_score':'away_score';
+    const cur=refMatch[field]||0;
+    const next=Math.max(0,cur-1);
+    await sb.from('matches').update({[field]:next,updated_at:new Date().toISOString()}).eq('id',refMatch.id);
+    refMatch[field]=next;
+  }
+  // Delete from DB
+  if(last.dbId){await sb.from('events').delete().eq('id',last.dbId);}
+  renderSheet();
+}
+
+async function endHalf(){
+  refState.timerRunning=false;refState.timerOffset=0;refState.matchStart=Date.now();
+  const h=refState.half;refState.half=h===1?2:1;
+  await logEv('half','','',null,`End of Half ${h}`);
+  renderSheet();
+}
+
+async function refFullTime(){
+  if(!confirm('Confirm Full Time?'))return;
+  await sb.from('matches').update({status:'done',updated_at:new Date().toISOString()}).eq('id',refMatch.id);
+  await logEv('ft','','',null,`Full Time — ${TEAMS[refMatch.home_id]?.name} ${refMatch.home_score??0} – ${refMatch.away_score??0} ${TEAMS[refMatch.away_id]?.name}`);
+  refMatch.status='done';refState.timerRunning=false;
+  alert('Full Time saved! Great game.');
+  location.href='/';
+}
+
+async function logEv(type,teamId,player,minute,desc){
+  const ev={match_id:refMatch.id,team_id:teamId||'',player:player||'',type,minute,description:desc};
+  const{data}=await sb.from('events').insert([ev]).select().single();
+  localLog.push({type,teamId,desc,minute,time:ts(),dbId:data?.id});
+}
+
+// Timer tick
+setInterval(()=>{if(refMatch&&refState.timerRunning)renderSheet();},1000);
+</script>
+</body>
+</html>
